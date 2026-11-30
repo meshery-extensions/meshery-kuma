@@ -8,10 +8,10 @@
   <img src="https://img.shields.io/docker/pulls/meshery/meshery-kuma.svg" /></a>
 <a href="https://goreportcard.com/report/github.com/meshery/meshery-kuma" alt="Go Report Card">
   <img src="https://goreportcard.com/badge/github.com/meshery/meshery-kuma" /></a>
-<a href="(https://github.com/meshery/meshery-kuma/actions" alt="Build Status">
+<a href="https://github.com/meshery/meshery-kuma/actions" alt="Build Status">
   <img src="https://github.com/meshery/meshery-kuma/workflows/Meshery-Kuma/badge.svg" /></a>
 <a href="https://github.com/meshery/meshery-kuma/blob/master/LICENSE" alt="LICENSE">
-  <img src="(https://img.shields.io/github/license/meshery/meshery-kuma.svg" /></a>
+  <img src="https://img.shields.io/github/license/meshery/meshery-kuma.svg" /></a>
 <a href="https://github.com/issues?q=is%3Aopen%20is%3Aissue%20archived%3Afalse%20(org%3Ameshery%20OR%20org%3Aservice-mesh-performance%20OR%20org%3Aservice-mesh-patterns%20OR%20org%3Ameshery-extensions)%20label%3A%22help%20wanted%22" alt="GitHub issues by-label">
   <img src="https://img.shields.io/github/issues/meshery/meshery-kuma/help%20wanted.svg" /></a>
 <a href="https://meshery.io/" alt="Website">
@@ -36,6 +36,28 @@ style="margin:10px;" width="125px"
 alt="Meshery - the Cloud Native Manager" align="left" /></a>
 A self-service engineering platform, <a href="https://meshery.io">Meshery</a>, is the open source, cloud native manager that enables the design and management of all Kubernetes-based infrastructure and applications (multi-cloud). Among other features, As an extensible platform, Meshery offers visual and collaborative GitOps, freeing you from the chains of YAML while managing Kubernetes multi-cluster deployments.
 <br /><p align="center"><i>If you’re using Meshery or if you like the project, please <a href="https://github.com/meshery/meshery/stargazers">★</a> star this repository to show your support! 🤩</i></p>
+</p>
+
+<h2>Overview</h2>
+
+<p>
+The Meshery Adapter for Kuma integrates Kuma with Meshery, enabling Meshery to manage and operate Kuma service mesh deployments through its adapter architecture.
+</p>
+
+<p>
+The adapter provides:
+</p>
+
+<ul>
+<li>Lifecycle management of Kuma</li>
+<li>Lifecycle management of sample applications</li>
+<li>Performance management of Kuma and its workloads, including Prometheus and Grafana integration</li>
+<li>Configuration management and best practices validation of Kuma</li>
+<li>Custom configuration and service mesh pattern operations</li>
+</ul>
+
+<p>
+For more information about the adapter and its capabilities, see the <a href="https://docs.meshery.io/extensions/adapters/kuma/">Meshery Adapter for Kuma documentation</a>.
 </p>
 
 <div>&nbsp;</div>
