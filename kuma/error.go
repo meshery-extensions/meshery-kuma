@@ -64,7 +64,7 @@ var (
 	ErrMoveBinaryCode = "1015"
 
 	// ErrCustomOperationCode represents the errors which are generated
-	// during the process of handeling a custom process
+	// during the process of handling a custom process
 	ErrCustomOperationCode = "1016"
 
 	// ErrNilClientCode represents the error code which is
@@ -108,7 +108,7 @@ var (
 
 	// ErrUntarDefault represents the errors which are generated
 	// during the process of untaring a compressed file
-	ErrUntarDefault = errors.New(ErrUntarDefaultCode, errors.Alert, []string{"Error untaring opeartion default"}, []string{"Error occurred in the process of untaring a compressed file"}, []string{"The compressed file might be corrupted"}, []string{"Clear the cache and retry the operation"})
+	ErrUntarDefault = errors.New(ErrUntarDefaultCode, errors.Alert, []string{"Error untaring operation default"}, []string{"Error occurred in the process of untaring a compressed file"}, []string{"The compressed file might be corrupted"}, []string{"Clear the cache and retry the operation"})
 
 	// ErrParseOAMComponent represents the error which is
 	// generated during the OAM component parsing
@@ -124,7 +124,7 @@ var (
 
 	// ErrGetLatestReleaseCode represents the error which is
 	// generated when the latest stable version could not
-	// be fetched during runtime component registeration
+	// be fetched during runtime component registration
 	ErrGetLatestReleaseCode = "1019"
 )
 
@@ -166,7 +166,7 @@ func ErrSampleApp(err error, status string) error {
 
 // ErrGetKumactl is the error for getting `kumactl`
 func ErrGetKumactl(err error) error {
-	return errors.New(ErrGetKumactlCode, errors.Alert, []string{"Error getting kumactl comamndline"}, []string{"Error occurred while downloading`kumactl` and moving it to .meshery/bin]", err.Error()}, []string{"https://download.konghq.com/mesh-alpine/kuma-<release>-<platform>-<arch>.tar.gz might be deprecated"}, []string{})
+	return errors.New(ErrGetKumactlCode, errors.Alert, []string{"Error getting kumactl command line"}, []string{"Error occurred while downloading`kumactl` and moving it to .meshery/bin]", err.Error()}, []string{"https://download.konghq.com/mesh-alpine/kuma-<release>-<platform>-<arch>.tar.gz might be deprecated"}, []string{})
 }
 
 // ErrDownloadBinary is the error for downloading binary
