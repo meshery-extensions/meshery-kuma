@@ -63,6 +63,12 @@ func init() {
 		return
 	}
 	LatestVersion = AllVersions[len(AllVersions)-1]
-	DefaultGenerationMethod = adapter.Manifests
-	DefaultGenerationURL = "https://raw.githubusercontent.com/kumahq/kuma/" + LatestVersion + "/deployments/charts/kuma/crds/kuma.io_meshgatewayinstances.yaml"
+	DefaultGenerationMethod, DefaultGenerationURL = defaultGeneration(LatestVersion)
+}
+
+// defaultGeneration returns how and from where the components of a Kuma version are generated.
+// The Helm chart has all CRDs of that version, so a CRD that Kuma adds or removes needs no change here.
+func defaultGeneration(version string) (method, url string) {
+	chart := "kuma-" + strings.TrimPrefix(version, "v") // chart releases have no "v" in their name
+	return adapter.HelmCHARTS, "https://github.com/kumahq/charts/releases/download/" + chart + "/" + chart + ".tgz"
 }
