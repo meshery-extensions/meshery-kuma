@@ -15,6 +15,7 @@ import (
 	"github.com/layer5io/meshkit/errors"
 	"github.com/layer5io/meshkit/logger"
 	"github.com/layer5io/meshkit/models/oam/core/v1alpha1"
+	"github.com/layer5io/meshkit/utils"
 	"github.com/layer5io/meshkit/utils/events"
 )
 
@@ -59,7 +60,7 @@ func (kuma *Kuma) ApplyOperation(ctx context.Context, opReq adapter.OperationReq
 	switch opReq.OperationName {
 	case internalconfig.KumaOperation:
 		go func(hh *Kuma, ee *meshes.EventsResponse) {
-			version := string(operations[opReq.OperationName].Versions[0])
+			version := latestVersion(operations[opReq.OperationName].Versions)
 			stat, err := hh.installKuma(opReq.IsDeleteOperation, false, opReq.Namespace, version, kubeconfigs)
 			if err != nil {
 				summary := fmt.Sprintf("Error while %s Kuma service mesh", stat)
@@ -178,6 +179,21 @@ func (kuma *Kuma) ProcessOAM(ctx context.Context, oamReq adapter.OAMRequest) (st
 	}
 
 	return msg1 + "\n" + msg2, nil
+}
+
+// latestVersion returns the newest of the known Kuma versions, or "" when there
+// are none. The list is read from the releases page at startup and is sorted
+// oldest first, so its first entry is the oldest release.
+func latestVersion(versions []adapter.Version) string {
+	if len(versions) == 0 {
+		return ""
+	}
+	sorted := make([]string, 0, len(versions))
+	for _, v := range versions {
+		sorted = append(sorted, string(v))
+	}
+	sorted = utils.SortDottedStringsByDigits(sorted)
+	return sorted[len(sorted)-1]
 }
 
 func (kuma *Kuma) streamErr(summary string, e *meshes.EventsResponse, err error) {
