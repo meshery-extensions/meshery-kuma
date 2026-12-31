@@ -377,7 +377,7 @@ func installBinary(location, platform string, res *http.Response) error {
 				}
 
 			default:
-				return ErrInstallBinary(err)
+				return ErrInstallBinary(fmt.Errorf("unsupported entry %q of type %q", header.Name, header.Typeflag))
 			}
 		}
 	case "windows":
