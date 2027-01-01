@@ -10,6 +10,7 @@ import (
 	"github.com/layer5io/meshery-adapter-library/meshes"
 	"github.com/layer5io/meshery-adapter-library/status"
 	internalconfig "github.com/layer5io/meshery-kuma/internal/config"
+	"github.com/layer5io/meshery-kuma/internal/version"
 	"github.com/layer5io/meshery-kuma/kuma/oam"
 	"github.com/layer5io/meshkit/config"
 	"github.com/layer5io/meshkit/errors"
@@ -59,7 +60,7 @@ func (kuma *Kuma) ApplyOperation(ctx context.Context, opReq adapter.OperationReq
 	switch opReq.OperationName {
 	case internalconfig.KumaOperation:
 		go func(hh *Kuma, ee *meshes.EventsResponse) {
-			version := string(operations[opReq.OperationName].Versions[0])
+			version := latestVersion(operations[opReq.OperationName].Versions)
 			stat, err := hh.installKuma(opReq.IsDeleteOperation, false, opReq.Namespace, version, kubeconfigs)
 			if err != nil {
 				summary := fmt.Sprintf("Error while %s Kuma service mesh", stat)
@@ -178,6 +179,17 @@ func (kuma *Kuma) ProcessOAM(ctx context.Context, oamReq adapter.OAMRequest) (st
 	}
 
 	return msg1 + "\n" + msg2, nil
+}
+
+// latestVersion returns the newest of the known Kuma versions, or "" when there
+// are none. It uses the same pick as component generation, so prereleases such
+// as v3.0.0-rc1 are skipped unless the list holds nothing else.
+func latestVersion(versions []adapter.Version) string {
+	tags := make([]string, 0, len(versions))
+	for _, v := range versions {
+		tags = append(tags, string(v))
+	}
+	return version.Latest(tags)
 }
 
 func (kuma *Kuma) streamErr(summary string, e *meshes.EventsResponse, err error) {

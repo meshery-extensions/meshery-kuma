@@ -9,6 +9,7 @@ import (
 	"strings"
 
 	"github.com/layer5io/meshery-adapter-library/adapter"
+	"github.com/layer5io/meshery-kuma/internal/version"
 	"github.com/layer5io/meshkit/utils"
 	"github.com/layer5io/meshkit/utils/manifests"
 	smp "github.com/layer5io/service-mesh-performance/spec"
@@ -59,10 +60,16 @@ func init() {
 	WorkloadPath = filepath.Join(wd, "templates", "oam", "workloads")
 	MeshModelPath = filepath.Join(wd, "templates", "meshmodel", "components")
 	AllVersions, _ = utils.GetLatestReleaseTagsSorted("kumahq", "kuma")
-	if len(AllVersions) == 0 {
+	setLatestVersion(AllVersions)
+}
+
+// setLatestVersion picks the version to generate components for. It is the
+// same version the install picks, so a prerelease is skipped here too.
+func setLatestVersion(versions []string) {
+	LatestVersion = version.Latest(versions)
+	if LatestVersion == "" {
 		return
 	}
-	LatestVersion = AllVersions[len(AllVersions)-1]
 	DefaultGenerationMethod, DefaultGenerationURL = defaultGeneration(LatestVersion)
 }
 
