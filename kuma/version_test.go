@@ -25,6 +25,26 @@ func TestLatestVersion(t *testing.T) {
 			want:     "v2.10.0",
 		},
 		{
+			name:     "final release beats its release candidate",
+			versions: []adapter.Version{"v3.0.0-rc1", "v3.0.0"},
+			want:     "v3.0.0",
+		},
+		{
+			name:     "newer release candidate is skipped",
+			versions: []adapter.Version{"v3.0.0", "v3.1.0-rc1"},
+			want:     "v3.0.0",
+		},
+		{
+			name:     "beta and alpha are skipped",
+			versions: []adapter.Version{"v2.14.7", "v3.0.0-beta.1", "v3.0.0-alpha.2"},
+			want:     "v2.14.7",
+		},
+		{
+			name:     "only release candidates",
+			versions: []adapter.Version{"v3.0.0-rc1", "v3.1.0-rc2", "v3.1.0-rc1"},
+			want:     "v3.1.0-rc2",
+		},
+		{
 			name:     "single version",
 			versions: []adapter.Version{"v2.9.3"},
 			want:     "v2.9.3",

@@ -4,6 +4,7 @@ package kuma
 import (
 	"context"
 	"fmt"
+	"strings"
 
 	"github.com/layer5io/meshery-adapter-library/adapter"
 	"github.com/layer5io/meshery-adapter-library/common"
@@ -183,17 +184,33 @@ func (kuma *Kuma) ProcessOAM(ctx context.Context, oamReq adapter.OAMRequest) (st
 
 // latestVersion returns the newest of the known Kuma versions, or "" when there
 // are none. The list is read from the releases page at startup and is sorted
-// oldest first, so its first entry is the oldest release.
+// oldest first, so its first entry is the oldest release. Prereleases such as
+// v3.0.0-rc1 are skipped in favour of final releases, and are only picked when
+// the list holds nothing else.
 func latestVersion(versions []adapter.Version) string {
 	if len(versions) == 0 {
 		return ""
 	}
-	sorted := make([]string, 0, len(versions))
+	releases := make([]string, 0, len(versions))
+	prereleases := make([]string, 0, len(versions))
 	for _, v := range versions {
-		sorted = append(sorted, string(v))
+		if isPrerelease(string(v)) {
+			prereleases = append(prereleases, string(v))
+			continue
+		}
+		releases = append(releases, string(v))
 	}
-	sorted = utils.SortDottedStringsByDigits(sorted)
-	return sorted[len(sorted)-1]
+	if len(releases) == 0 {
+		releases = prereleases
+	}
+	releases = utils.SortDottedStringsByDigits(releases)
+	return releases[len(releases)-1]
+}
+
+// isPrerelease reports whether a version carries a semver prerelease suffix,
+// such as the "-rc1" in v3.0.0-rc1.
+func isPrerelease(version string) bool {
+	return strings.Contains(version, "-")
 }
 
 func (kuma *Kuma) streamErr(summary string, e *meshes.EventsResponse, err error) {
