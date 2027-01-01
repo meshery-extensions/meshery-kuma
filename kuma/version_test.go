@@ -45,6 +45,11 @@ func TestLatestVersion(t *testing.T) {
 			want:     "v3.1.0-rc2",
 		},
 		{
+			name:     "only prereleases, ordered by semver precedence",
+			versions: []adapter.Version{"v3.1.0-beta10", "v3.1.0-rc1"},
+			want:     "v3.1.0-rc1",
+		},
+		{
 			name:     "single version",
 			versions: []adapter.Version{"v2.9.3"},
 			want:     "v2.9.3",

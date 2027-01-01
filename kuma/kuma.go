@@ -4,19 +4,18 @@ package kuma
 import (
 	"context"
 	"fmt"
-	"strings"
 
 	"github.com/layer5io/meshery-adapter-library/adapter"
 	"github.com/layer5io/meshery-adapter-library/common"
 	"github.com/layer5io/meshery-adapter-library/meshes"
 	"github.com/layer5io/meshery-adapter-library/status"
 	internalconfig "github.com/layer5io/meshery-kuma/internal/config"
+	"github.com/layer5io/meshery-kuma/internal/version"
 	"github.com/layer5io/meshery-kuma/kuma/oam"
 	"github.com/layer5io/meshkit/config"
 	"github.com/layer5io/meshkit/errors"
 	"github.com/layer5io/meshkit/logger"
 	"github.com/layer5io/meshkit/models/oam/core/v1alpha1"
-	"github.com/layer5io/meshkit/utils"
 	"github.com/layer5io/meshkit/utils/events"
 )
 
@@ -183,34 +182,14 @@ func (kuma *Kuma) ProcessOAM(ctx context.Context, oamReq adapter.OAMRequest) (st
 }
 
 // latestVersion returns the newest of the known Kuma versions, or "" when there
-// are none. The list is read from the releases page at startup and is sorted
-// oldest first, so its first entry is the oldest release. Prereleases such as
-// v3.0.0-rc1 are skipped in favour of final releases, and are only picked when
-// the list holds nothing else.
+// are none. It uses the same pick as component generation, so prereleases such
+// as v3.0.0-rc1 are skipped unless the list holds nothing else.
 func latestVersion(versions []adapter.Version) string {
-	if len(versions) == 0 {
-		return ""
-	}
-	releases := make([]string, 0, len(versions))
-	prereleases := make([]string, 0, len(versions))
+	tags := make([]string, 0, len(versions))
 	for _, v := range versions {
-		if isPrerelease(string(v)) {
-			prereleases = append(prereleases, string(v))
-			continue
-		}
-		releases = append(releases, string(v))
+		tags = append(tags, string(v))
 	}
-	if len(releases) == 0 {
-		releases = prereleases
-	}
-	releases = utils.SortDottedStringsByDigits(releases)
-	return releases[len(releases)-1]
-}
-
-// isPrerelease reports whether a version carries a semver prerelease suffix,
-// such as the "-rc1" in v3.0.0-rc1.
-func isPrerelease(version string) bool {
-	return strings.Contains(version, "-")
+	return version.Latest(tags)
 }
 
 func (kuma *Kuma) streamErr(summary string, e *meshes.EventsResponse, err error) {
