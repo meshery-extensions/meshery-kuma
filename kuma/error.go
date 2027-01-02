@@ -102,6 +102,11 @@ var (
 	//ErrLoadNamespaceCode occur during the process of applying namespace
 	ErrLoadNamespaceCode = "1028"
 
+	// ErrNoKumaVersionCode represents the error code which is
+	// generated when no Kuma version is known, because the version
+	// list could not be fetched from GitHub at startup
+	ErrNoKumaVersionCode = "1029"
+
 	// ErrOpInvalid represents the errors which are generated
 	// when an operation is invalid
 	ErrOpInvalid = errors.New(ErrOpInvalidCode, errors.Alert, []string{"Invalid operation"}, []string{"Kuma adapter received an invalid operation from the meshey server"}, []string{"The operation is not supported by the adapter", "Invalid operation name"}, []string{"Check if the operation name is valid and supported by the adapter"})
@@ -228,4 +233,10 @@ func ErrGetLatestRelease(err error) error {
 // ErrLoadNamespace is the occurend while applying namespace
 func ErrLoadNamespace(err error, s string) error {
 	return errors.New(ErrLoadNamespaceCode, errors.Alert, []string{"Error occurred while applying namespace "}, []string{err.Error()}, []string{"Trying to access a namespace which is not available"}, []string{"Verify presence of namespace. Confirm Meshery ServiceAccount permissions"})
+}
+
+// ErrNoKumaVersion is the error when no Kuma version is known, because
+// the version list could not be fetched from GitHub at startup
+func ErrNoKumaVersion() error {
+	return errors.New(ErrNoKumaVersionCode, errors.Alert, []string{"No Kuma version is known"}, []string{"The adapter could not fetch the Kuma version list from GitHub at startup"}, []string{"GitHub was not reachable when the adapter started, or the Kuma releases page could not be fetched or parsed"}, []string{"Restart the adapter once GitHub is reachable"})
 }

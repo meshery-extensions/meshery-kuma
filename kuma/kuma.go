@@ -35,6 +35,17 @@ func New(config config.Handler, log logger.Handler, kubeConfig config.Handler, e
 	}
 }
 
+// kumaVersion returns the Kuma version to install or remove. The version
+// list is built from the GitHub releases API at startup, so it is empty
+// when GitHub was not reachable then; that is reported as an error
+// instead of crashing the adapter by indexing an empty list.
+func kumaVersion(operation *adapter.Operation) (string, error) {
+	if operation == nil || len(operation.Versions) == 0 {
+		return "", ErrNoKumaVersion()
+	}
+	return string(operation.Versions[0]), nil
+}
+
 // ApplyOperation applies the operation on kuma
 func (kuma *Kuma) ApplyOperation(ctx context.Context, opReq adapter.OperationRequest) error {
 	err := kuma.CreateKubeconfigs(opReq.K8sConfigs)
@@ -59,7 +70,11 @@ func (kuma *Kuma) ApplyOperation(ctx context.Context, opReq adapter.OperationReq
 	switch opReq.OperationName {
 	case internalconfig.KumaOperation:
 		go func(hh *Kuma, ee *meshes.EventsResponse) {
-			version := string(operations[opReq.OperationName].Versions[0])
+			version, err := kumaVersion(operations[opReq.OperationName])
+			if err != nil {
+				hh.streamErr("Error while performing Kuma operation", ee, err)
+				return
+			}
 			stat, err := hh.installKuma(opReq.IsDeleteOperation, false, opReq.Namespace, version, kubeconfigs)
 			if err != nil {
 				summary := fmt.Sprintf("Error while %s Kuma service mesh", stat)
