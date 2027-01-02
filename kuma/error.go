@@ -238,5 +238,5 @@ func ErrLoadNamespace(err error, s string) error {
 // ErrNoKumaVersion is the error when no Kuma version is known, because
 // the version list could not be fetched from GitHub at startup
 func ErrNoKumaVersion() error {
-	return errors.New(ErrNoKumaVersionCode, errors.Alert, []string{"No Kuma version is known"}, []string{"The adapter could not fetch the Kuma version list from GitHub at startup"}, []string{"api.github.com was not reachable when the adapter started, or the GitHub API rate limit was exhausted"}, []string{"Restart the adapter once GitHub is reachable"})
+	return errors.New(ErrNoKumaVersionCode, errors.Alert, []string{"No Kuma version is known"}, []string{"The adapter could not fetch the Kuma version list from GitHub at startup"}, []string{"GitHub was not reachable when the adapter started, or the Kuma releases page could not be fetched or parsed"}, []string{"Restart the adapter once GitHub is reachable"})
 }
